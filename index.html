@@ -10,7 +10,7 @@
 
   <script>
     // Ganti dengan URL Web App Google Apps Script Anda (diakhiri /exec)
-    const API_URL = "https://script.google.com/macros/s/AKfycbzQxQDuSIEuUc_vBUUjjJ8Lb_5m_n4ZfwpSPxHXrke87Ami6IafRz4QXrsJgvMuZQxH/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwX0qKaYoeoAwa7ihJx7gdP6ab6C6dddRyZ3z4VDe_-aLKtPAXLZwaYJVLP08zZDCl_/exec";
   </script>
 
   <!-- NAVBAR -->
@@ -89,8 +89,8 @@
         </div>
       </div>
 
-      <!-- KARTU SALDO CUTI TAHUNAN -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- KARTU HAK & SISA CUTI TAHUNAN -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
           <p class="text-xs font-semibold uppercase text-slate-500">Hak Cuti Tahunan</p>
           <p id="dispHakCuti" class="text-2xl font-bold text-slate-900 mt-1">0 Hari</p>
@@ -119,9 +119,6 @@
           <thead>
             <tr class="bg-slate-100 border-b text-xs uppercase text-slate-600">
               <th class="p-3">No</th>
-              <th class="p-3">NIK</th>
-              <th class="p-3">Nama</th>
-              <th class="p-3">Departemen</th>
               <th class="p-3">Tanggal Mulai</th>
               <th class="p-3">Tanggal Selesai</th>
               <th class="p-3 text-center">Jumlah Hari</th>
@@ -240,7 +237,6 @@
 
       loggedInNik = String(recordsByNik[0].NIK).trim();
 
-      // Isi pilihan tahun jika karyawan punya lebih dari 1 tahun data
       const tahunList = [...new Set(recordsByNik.map(r => Number(r.Tahun)))].sort((a, b) => b - a);
       const selectTahun = document.getElementById("selectTahunKaryawan");
       selectTahun.innerHTML = tahunList.map(th => `<option value="${th}">${th}</option>`).join("");
@@ -280,10 +276,8 @@
       document.getElementById("dispNama").innerText = aktif.Nama;
       document.getElementById("dispDept").innerText = aktif.Departemen;
       document.getElementById("dispHakCuti").innerText = `${aktif.Hak_Cuti_Tahunan} Hari`;
-      document.getElementById("dispCutiDiambil").innerText = `${aktif.Cuti_Diambil} Hari`;
       document.getElementById("dispSisaCuti").innerText = `${aktif.Sisa_Cuti_Tahunan} Hari`;
 
-      // Filter histori milik NIK yang sedang login
       const historiUser = dbHistoriCuti.filter(h => String(h.NIK).trim() === loggedInNik);
       document.getElementById("badgeJumlahRiwayat").innerText = `${historiUser.length} Riwayat`;
 
@@ -291,7 +285,7 @@
       if (historiUser.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="p-5 text-center text-xs text-slate-500">
+            <td colspan="5" class="p-5 text-center text-xs text-slate-500">
               Belum ada historical pengambilan cuti tahunan untuk NIK ${loggedInNik}.
             </td>
           </tr>
@@ -302,9 +296,6 @@
       tbody.innerHTML = historiUser.map((row, index) => `
         <tr class="border-b hover:bg-slate-50 text-xs">
           <td class="p-3 font-semibold text-slate-500">${index + 1}</td>
-          <td class="p-3 font-semibold">${row.NIK}</td>
-          <td class="p-3">${row.Nama}</td>
-          <td class="p-3">${row.Departemen}</td>
           <td class="p-3">${row.Tgl_Mulai}</td>
           <td class="p-3">${row.Tgl_Selesai}</td>
           <td class="p-3 text-center font-bold text-blue-800">${row.Jumlah_Hari} Hari</td>
